@@ -25,6 +25,7 @@ let player = { x: 0, y: 1.6, z: 10, yaw: 0, pitch: 0, onGround: true };
 let playerVelocity = null;
 let keys = {}, isLooking = false, lastMouse = { x: 0, y: 0 };
 let activePointerId = null, pointerStart = { x: 0, y: 0 }, pointerMoved = false;
+let lastHoverCheck = 0;
 let interactables = [], grabbables = [], currentHover = null, heldObject = null;
 let worldGroup = null, flashlight = null, hillMesh = null;
 let hoverOutline = null;
@@ -143,10 +144,18 @@ const music = { context: null, master: null, timer: null, enabled: true, step: 0
 function initThree() {
   const canvas = document.getElementById("gameCanvas");
   const wrap = document.getElementById("viewportWrap");
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.85));
+  const hardwareThreads=navigator.hardwareConcurrency||0;
+  const deviceMemory=navigator.deviceMemory||0;
+  const lowPowerDevice=window.matchMedia("(max-width: 950px)").matches||
+    (hardwareThreads>0&&hardwareThreads<=4)||(deviceMemory>0&&deviceMemory<=4);
+  renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias:!lowPowerDevice,
+    powerPreference:"high-performance"
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,lowPowerDevice?1.15:1.55));
   renderer.setSize(wrap.clientWidth, wrap.clientHeight);
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !lowPowerDevice;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.physicallyCorrectLights = true;
   renderer.toneMappingExposure = 1.12;
@@ -161,7 +170,7 @@ function initThree() {
   flashlight.angle = Math.PI / 5.2;
   flashlight.penumbra = 0.5;
   flashlight.decay = 0.8;
-  flashlight.castShadow = true;
+  flashlight.castShadow = !lowPowerDevice;
   camera.add(flashlight);
   flashlight.position.set(0.2, -0.12, 0.25);
   flashlight.target.position.set(0, -0.05, -5);
@@ -3546,7 +3555,9 @@ function updatePlayer(dt) {
     heldObject.quaternion.copy(camera.quaternion);
   }
 }
-function checkHover() {
+function checkHover(now=performance.now()) {
+  if(now-lastHoverCheck<100) return;
+  lastHoverCheck=now;
   interactionRaycaster.near=0.1; interactionRaycaster.far=8;
   interactionRaycaster.setFromCamera(new THREE.Vector2(0,0), camera);
   const hits = interactionRaycaster.intersectObjects(interactables, true);
@@ -3716,10 +3727,11 @@ function updateMiniMap(now) {
 }
 function animate() {
   requestAnimationFrame(animate);
+  if (!document.getElementById("game").classList.contains("active")) return;
   const dt = Math.min(clockSys.getDelta(), 0.05);
   const t = clockSys.elapsedTime;
   if(compassNeedle) compassNeedle.rotation.z=-player.yaw;
-  if(t-lastPhoneReadoutUpdate>0.15) {
+  if(phoneRig&&phoneRig.visible&&t-lastPhoneReadoutUpdate>0.15) {
     lastPhoneReadoutUpdate=t;
     updatePhoneDeviceReadouts();
     drawPhoneScreen();
@@ -3746,66 +3758,64 @@ function animate() {
         Math.sin(t*4.5)*(moving?0.025:0.006),Math.min(1,dt*8));
     }
   }
-  if (document.getElementById("game").classList.contains("active")) {
-    updatePlayer(dt); checkHover();
-    updateEncounter(dt,t);
-    // Tree sway
-    treeMeshes.forEach(tr => {
-      tr.rotation.z = Math.sin(t * tr.userData.sway + tr.userData.phase) * tr.userData.swayAmount;
-      tr.rotation.x = Math.cos(t * tr.userData.sway * 0.7 + tr.userData.phase) * tr.userData.swayAmount*0.6;
-    });
-    // Firelight, flame, smoke and ember animation.
-    if(fireLight) fireLight.intensity=2.25+Math.sin(t*18)*0.35+Math.sin(t*31+0.7)*0.22;
-    fireFlames.forEach(flame=>{
-      const flicker=0.82+Math.sin(t*12+flame.userData.phase)*0.2+Math.sin(t*23+flame.userData.phase)*0.12;
-      flame.scale.set(flame.userData.baseScale*flicker,flame.userData.baseScale*(0.78+flicker*0.32),flame.userData.baseScale*flicker);
-      flame.rotation.y=Math.sin(t*5+flame.userData.phase)*0.22;
-    });
-    fireEmbers.forEach(ember=>{
-      ember.userData.life+=dt;
-      if(ember.userData.life>1.9) {
-        ember.userData.life=0; ember.position.set(8+(Math.random()-0.5)*0.5,0.55,-9+(Math.random()-0.5)*0.5);
+  updatePlayer(dt); checkHover(performance.now());
+  updateEncounter(dt,t);
+  // Tree sway
+  treeMeshes.forEach(tr => {
+    tr.rotation.z = Math.sin(t * tr.userData.sway + tr.userData.phase) * tr.userData.swayAmount;
+    tr.rotation.x = Math.cos(t * tr.userData.sway * 0.7 + tr.userData.phase) * tr.userData.swayAmount*0.6;
+  });
+  // Firelight, flame, smoke and ember animation.
+  if(fireLight) fireLight.intensity=2.25+Math.sin(t*18)*0.35+Math.sin(t*31+0.7)*0.22;
+  fireFlames.forEach(flame => {
+    const flicker=0.82+Math.sin(t*12+flame.userData.phase)*0.2+Math.sin(t*23+flame.userData.phase)*0.12;
+    flame.scale.set(flame.userData.baseScale*flicker,flame.userData.baseScale*(0.78+flicker*0.32),flame.userData.baseScale*flicker);
+    flame.rotation.y=Math.sin(t*5+flame.userData.phase)*0.22;
+  });
+  fireEmbers.forEach(ember => {
+    ember.userData.life+=dt;
+    if(ember.userData.life>1.9) {
+      ember.userData.life=0; ember.position.set(8+(Math.random()-0.5)*0.5,0.55,-9+(Math.random()-0.5)*0.5);
+    }
+    ember.position.y+=ember.userData.vy*dt;
+    ember.position.x+=ember.userData.vx*dt; ember.position.z+=ember.userData.vz*dt;
+    ember.material.opacity=Math.max(0,0.9-ember.userData.life*0.52);
+  });
+  smokeParticles.forEach(p => {
+    p.position.y += p.userData.vy * dt;
+    p.position.x += (p.userData.drift+Math.sin(t*0.8+p.userData.life)*0.08)*dt;
+    p.userData.life += dt;
+    if (p.position.y > 6) { p.position.set(8+(Math.random()-0.5)*0.34,0.78,-9+(Math.random()-0.5)*0.34); p.userData.life=0; }
+    p.material.opacity = Math.max(0.005,0.18-p.userData.life*0.03);
+    const s = 0.72 + p.userData.life * 0.16;
+    p.scale.setScalar(s);
+  });
+  waterRipples.forEach(ripple => {
+    ripple.position.x+=dt*0.28;
+    if(ripple.position.x>5) ripple.position.x=-6.5;
+    ripple.position.z=13+Math.sin(((ripple.position.x+7)/0.85)*0.55)*0.55;
+    const pulse=0.78+Math.sin(t*1.5+ripple.userData.phase)*0.17;
+    ripple.scale.setScalar(pulse); ripple.material.opacity=0.2+0.14*pulse;
+  });
+  atmosphereFields.forEach(field => {
+    field.particles.forEach((particle,index) => {
+      particle.y+=particle.speed*dt;
+      particle.x+=Math.sin(t*0.55+particle.phase)*dt*0.12;
+      if(particle.y>field.height+0.4) {
+        particle.y=0.35;
+        particle.x=(Math.random()-0.5)*field.width;
+        particle.z=(Math.random()-0.5)*field.depth;
       }
-      ember.position.y+=ember.userData.vy*dt;
-      ember.position.x+=ember.userData.vx*dt; ember.position.z+=ember.userData.vz*dt;
-      ember.material.opacity=Math.max(0,0.9-ember.userData.life*0.52);
+      field.transform.position.set(particle.x,particle.y,particle.z);
+      field.transform.scale.setScalar(particle.scale);
+      field.transform.updateMatrix();
+      field.mesh.setMatrixAt(index,field.transform.matrix);
     });
-    smokeParticles.forEach(p => {
-      p.position.y += p.userData.vy * dt;
-      p.position.x += (p.userData.drift+Math.sin(t*0.8+p.userData.life)*0.08)*dt;
-      p.userData.life += dt;
-      if (p.position.y > 6) { p.position.set(8+(Math.random()-0.5)*0.34,0.78,-9+(Math.random()-0.5)*0.34); p.userData.life=0; }
-      p.material.opacity = Math.max(0.005,0.18-p.userData.life*0.03);
-      const s = 0.72 + p.userData.life * 0.16;
-      p.scale.setScalar(s);
-    });
-    waterRipples.forEach(ripple=>{
-      ripple.position.x+=dt*0.28;
-      if(ripple.position.x>5) ripple.position.x=-6.5;
-      ripple.position.z=13+Math.sin(((ripple.position.x+7)/0.85)*0.55)*0.55;
-      const pulse=0.78+Math.sin(t*1.5+ripple.userData.phase)*0.17;
-      ripple.scale.setScalar(pulse); ripple.material.opacity=0.2+0.14*pulse;
-    });
-    atmosphereFields.forEach(field=>{
-      field.particles.forEach((particle,index)=>{
-        particle.y+=particle.speed*dt;
-        particle.x+=Math.sin(t*0.55+particle.phase)*dt*0.12;
-        if(particle.y>field.height+0.4) {
-          particle.y=0.35;
-          particle.x=(Math.random()-0.5)*field.width;
-          particle.z=(Math.random()-0.5)*field.depth;
-        }
-        field.transform.position.set(particle.x,particle.y,particle.z);
-        field.transform.scale.setScalar(particle.scale);
-        field.transform.updateMatrix();
-        field.mesh.setMatrixAt(index,field.transform.matrix);
-      });
-      field.mesh.instanceMatrix.needsUpdate=true;
-    });
-    if (worldGroup) worldGroup.children.forEach(c => {
-      if (c.userData.bob) c.position.y = c.userData.baseY + Math.sin(t*1.5+c.userData.bob)*0.05;
-    });
-  }
+    field.mesh.instanceMatrix.needsUpdate=true;
+  });
+  if (worldGroup) worldGroup.children.forEach(c => {
+    if (c.userData.bob) c.position.y = c.userData.baseY + Math.sin(t*1.5+c.userData.bob)*0.05;
+  });
   updateMiniMap(performance.now());
   renderer.render(scene, camera);
 }
