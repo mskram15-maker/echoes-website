@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ECHOES — An Interactive Mystery Adventure</title>
   <link rel="stylesheet" href="styles.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -116,6 +116,8 @@
             <button type="button" class="quick-tool" onclick="useItemById('repeller')" aria-label="Hold the Echo Pulse repeller">🌀 PULSE</button>
             <button type="button" class="quick-tool" id="phoneQuickButton" onclick="useItemById('phone')" aria-label="Open field phone">📱 PHONE</button>
             <button type="button" class="quick-tool music-button" id="musicButton" onclick="toggleMusic()" aria-label="Stop background music" aria-pressed="true">♫ STOP MUSIC</button>
+            <button type="button" class="quick-tool sprint-button" id="sprintButton" onclick="toggleSprint()" aria-label="Toggle sprint" aria-pressed="false">🏃 SPRINT</button>
+            <button type="button" class="quick-tool vault-button" onclick="tryVaultOrClimb()" aria-label="Climb or vault">⤴ VAULT</button>
             <button type="button" class="action-button" id="actionButton" onclick="actionButtonAction()">INSPECT</button>
           </div>
           <div class="phone-notification" id="phoneNotification" role="status" aria-live="polite" hidden>

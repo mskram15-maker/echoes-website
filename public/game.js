@@ -3482,7 +3482,7 @@ function buildLevel3() {
 // ---------- LOOP ----------
 function updatePlayer(dt) {
   if(!playerVelocity) playerVelocity=new THREE.Vector3();
-  const maxSpeed=keys["ShiftLeft"]||keys["ShiftRight"]?7.4:state.level===1?5.8:5.1;
+  const maxSpeed=keys["ShiftLeft"]||keys["ShiftRight"]||keys["SprintTouch"]?7.4:state.level===1?5.8:5.1;
   vaultJumpTimer=Math.max(0,vaultJumpTimer-dt);
   const f = new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
   const r = new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));
@@ -3822,6 +3822,7 @@ function showHome() {
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
   document.getElementById("home").classList.add("active");
   document.getElementById("sideMenu").classList.remove("open");
+  document.querySelector(".ai-panel")?.classList.remove("mobile-open");
 }
 function showHowTo() {
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
@@ -3900,8 +3901,27 @@ function closeIntro() {
   else if (state.level === 2) showInstr("BRIEFING — LEVEL 2 · MEDIUM", "<b>Goal:</b> Uncover Project Echo — <b>4 clues</b> — restore the lights and vault <b>two blocked gallery routes</b>.<br><br>• Find the brass wall switch to light the museum<br>• Question the artifact, knight, dinosaur skeleton, and painted witness<br>• Search the curator's desk; click the portrait to talk or type <b>examine painting</b> to inspect it<br>• Press <b>SPACE</b> while moving forward near the fallen display and toppled pedestal<br>• Use the two-charge Echo Pulse to send both ghosts away, or aim the flashlight, use the UV repeller, or spray the salt-mist can at a nearby ghost and press <b>E</b> to freeze it for 4.5 seconds. The faster second ghost appears when the first vanishes.<br>• In team mode, pass the investigation between players; all discoveries are shared");
   else showInstr("BRIEFING — LEVEL 3 · HARD", "<b>Goal:</b> Prove innocence — <b>5 evidence</b> pieces — restore the hall lights and vault <b>four obstacles</b> across the study and hall.<br><br>• Find the wall switch and click it to light the hall<br>• Walk up the staircase to reach the portrait landing<br>• Enter the <b>Study</b> through the door and inspect the clock, letter and weapon<br>• Question Vale and Anna; check the security terminal<br>• Use the Echo Pulse to send the intruder away, or use a signal flare to distract them or pin them safely with restraint foam for 4.5 seconds; vault the overturned study table, then return to the hall<br>• Vault the hall table, fallen chair, and shattered chandelier before presenting your case<br>• Return to the hall, then type <b>prove my innocence</b>");
 }
-function toggleMenu(){document.getElementById("sideMenu").classList.toggle("open");}
-function restartLevel(){resetLevel(state.level);document.getElementById("sideMenu").classList.remove("open");addMsg("system","Restarted.");}
+function toggleMenu(){
+  if (window.matchMedia("(max-width: 950px)").matches) {
+    document.querySelector(".ai-panel")?.classList.toggle("mobile-open");
+    document.getElementById("sideMenu").classList.remove("open");
+  } else {
+    document.getElementById("sideMenu").classList.toggle("open");
+  }
+}
+function toggleSprint(){
+  const button=document.getElementById("sprintButton");
+  keys["SprintTouch"]=!keys["SprintTouch"];
+  if(button){
+    button.setAttribute("aria-pressed",String(Boolean(keys["SprintTouch"])));
+  }
+}
+function restartLevel(){
+  resetLevel(state.level);
+  document.getElementById("sideMenu").classList.remove("open");
+  document.querySelector(".ai-panel")?.classList.remove("mobile-open");
+  addMsg("system","Restarted.");
+}
 
 function updateUI() {
   document.getElementById("game").dataset.level=String(state.level);
