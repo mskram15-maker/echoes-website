@@ -51,7 +51,10 @@ npm run dev
 
 Open the local address printed in the terminal. Vite reloads the page as you edit files. Stop the server with `Ctrl+C`.
 
-The workflow in `.github/workflows/deploy.yml` builds and publishes `main` to GitHub Pages. Once the first deployment completes, the site is available at <https://mskram15-maker.github.io/echoes-website/>.
+The workflow in `.github/workflows/deploy.yml` builds and publishes `main` to GitHub Pages. Once deployment completes, open either page:
+
+- **Play ECHOES:** <https://mskram15-maker.github.io/echoes-website/>
+- **View the Character Lab:** <https://mskram15-maker.github.io/echoes-website/character-lab.html>
 
 To build and preview the production site locally:
 
