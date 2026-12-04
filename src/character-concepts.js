@@ -934,8 +934,9 @@ function buildCharacter(record, model) {
 }
 
 export class CharacterConceptActor {
-  constructor({ scene, record, targetHeight }) {
+  constructor({ scene, parent = scene, record, targetHeight }) {
     this.scene = scene;
+    this.parent = parent;
     this.root = new THREE.Group();
     this.root.name = `${record.id}-concept-root`;
     this.model = new THREE.Group();
@@ -956,7 +957,7 @@ export class CharacterConceptActor {
     if (!Number.isFinite(this.nativeHeight) || this.nativeHeight <= 0.001) {
       throw new Error(`The "${record.name}" concept has no measurable geometry.`);
     }
-    this.scene.add(this.root);
+    this.parent.add(this.root);
     this.setTargetHeight(targetHeight);
   }
 
@@ -997,7 +998,7 @@ export class CharacterConceptActor {
   }
 
   dispose() {
-    this.scene.remove(this.root);
+    this.root.parent?.remove(this.root);
     const geometries = new Set();
     const materials = new Set();
     const textures = new Set();

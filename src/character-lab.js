@@ -404,8 +404,10 @@ function updateModelDetails(record) {
   ui.assetState.classList.toggle("loaded", !state.actor.isConcept);
   ui.assetState.classList.toggle("concept", state.actor.isConcept);
   ui.assetMessage.textContent = state.actor.isConcept
-    ? "Original procedural concept sculpt for this preview only. It is not a canonical ECHOES character asset or a game replacement."
-    : `${record.fileName || record.name || "Model"} · original GLB loaded without replacing the source character.`;
+    ? record.id.startsWith("requested-ghost-")
+      ? "Requested ghost concept preview. This ghost is not a separate encounter in the current game."
+      : "Procedural, non-canonical visual used for this existing game character. It has no skeletal rig."
+    : `${record.fileName || record.name || "Model"} · loaded for this preview only; it does not replace the in-game visual.`;
   ui.heightInput.disabled = false;
   ui.heightInput.value = String(state.actor.targetHeight);
   ui.heightReadout.textContent = state.actor.targetHeight.toFixed(2);

@@ -1,6 +1,6 @@
 # ECHOES character models
 
-No supplied character GLB files are present in this folder yet. The standalone viewer includes original, procedural **concept sculpts** for the ECHOES cast, built in `src/character-concepts.js`. These are atmospheric, non-canonical previews—not finished realistic character assets, approved likenesses, skeletal rigs, or replacements connected to the game. The playable game and its source are unchanged.
+No supplied character GLB files are present in this folder yet. The standalone viewer includes original, procedural **concept sculpts** for the ECHOES cast, built in `src/character-concepts.js`. These are non-canonical and unrigged, not finished realistic assets or approved likenesses. Concepts for existing characters are used as the current in-game visuals; interactions, encounter rules, and collision logic remain unchanged. The requested Level 1 and Level 3 ghost previews are not separate gameplay encounters.
 
 ## Supply a character
 

@@ -1,6 +1,6 @@
 # ECHOES Character Lab
 
-The Character Lab is a standalone character-preview page included alongside the playable ECHOES game. It is intentionally separate from the gameplay scene and does not replace or modify the game's characters.
+The Character Lab is a standalone character-preview page included alongside the playable ECHOES game. Procedural concepts for existing game characters are also used as their current visuals in the game; they are not final, canonical, or rigged assets. The two requested Level 1 and Level 3 ghost concepts remain previews because those separate encounters do not exist in the game.
 
 ## Open the lab
 
@@ -16,7 +16,7 @@ The Character Lab is a standalone character-preview page included alongside the 
 - Support for previewing a local `.glb` model and its embedded animation clips.
 - A character registry at `public/assets/character-lab/characters.json`.
 
-The built-in characters are procedural, non-canonical concept previews. They are not finished photorealistic assets, approved likenesses, skeletal rigs, or replacements used in gameplay. No original character GLB files are included by default.
+The built-in characters are procedural, non-canonical concept sculpts. They are not finished photorealistic assets, approved likenesses, or skeletal rigs. For characters already present in gameplay, these concepts replace the old visual placeholders while preserving their existing interaction, encounter, and collision logic. No original character GLB files are included by default.
 
 ## Add a character model
 

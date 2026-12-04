@@ -1,10 +1,12 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { CharacterConceptActor } from "./character-concepts.js";
 
 window.THREE = THREE;
 window.GLTFLoader = GLTFLoader;
 window.MeshoptDecoder = MeshoptDecoder;
+window.ECHOESCharacterConceptActor = CharacterConceptActor;
 window.ECHOES_BASE_URL = import.meta.env.BASE_URL;
 document.documentElement.style.setProperty(
   "--forest-background",

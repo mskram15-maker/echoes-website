@@ -46,12 +46,26 @@ let investigationTeam = { members: [], activeIndex: 0 };
 let interiorFixtures = [], interiorSwitchMesh = null, interiorLightsOn = false;
 let fireFlames = [], fireEmbers = [], waterRipples = [];
 let atmosphereFields = [];
+let gameCharacterConcepts = [];
 let encounterState = { level:0, threat:null, active:false, cleared:false, progress:0, distractedUntil:0, frozenUntil:0, freezeEffect:null, failed:false };
 let vaultObstacles = [];
 let vaultJumpTimer = 0;
 let mapContext = null, lastMapUpdate = 0;
 const interactionRaycaster = new THREE.Raycaster();
 const cameraTarget = new THREE.Vector3();
+const GAME_CHARACTER_CONCEPTS = {
+  "ridge-stalker": { name: "The Ridge Stalker", level: 1, key: "ridge-stalker", height: 2.1 },
+  artifact: { name: "The Egyptian Artifact", level: 2, key: "artifact", height: 1.25 },
+  knight: { name: "The Knight", level: 2, key: "knight", height: 1.82 },
+  dinosaur: { name: "Dinosaur Skeleton", level: 2, key: "dinosaur", height: 2.5 },
+  museumPortrait: { name: "Museum Portrait", level: 2, key: "museum-portrait", height: 1.72 },
+  "gallery-wraith": { name: "The Gallery Wraith", level: 2, key: "gallery-wraith", height: 2.15 },
+  "mourning-curator": { name: "The Mourning Curator", level: 2, key: "mourning-curator", height: 2.3 },
+  vale: { name: "Dr. Adrian Vale", level: 3, key: "vale", height: 1.8 },
+  anna: { name: "Anna — Housekeeper", level: 3, key: "anna", height: 1.66 },
+  portrait: { name: "Manor Portrait", level: 3, key: "manor-portrait", height: 1.72 },
+  "manor-intruder": { name: "The Manor Intruder", level: 3, key: "manor-intruder", height: 1.9 },
+};
 const sdgRules = {
   1: { label: "SDG 15 · LIFE ON LAND", rule: "Protect habitats and leave no trace." },
   2: { label: "SDG 11 · SUSTAINABLE CITIES & COMMUNITIES", rule: "Respect cultural heritage; preserve every artifact." },
@@ -1833,6 +1847,8 @@ function clearWorld() {
     hoverOutline.material.dispose();
     hoverOutline = null;
   }
+  gameCharacterConcepts.forEach(actor=>actor.dispose());
+  gameCharacterConcepts=[];
   if (worldGroup) {
     scene.remove(worldGroup);
     disposeObjectResources(worldGroup);
@@ -1865,6 +1881,38 @@ function disposeObjectResources(root) {
       material.dispose();
     });
   });
+}
+function addGameCharacterConcept(parent,id,position,yaw=0) {
+  const definition=GAME_CHARACTER_CONCEPTS[id];
+  const ConceptActor=window.ECHOESCharacterConceptActor;
+  if(!definition||typeof ConceptActor!=="function") {
+    throw new Error(`Character concept "${id}" is not available in the game bundle.`);
+  }
+  const actor=new ConceptActor({
+    scene,
+    parent,
+    record:{
+      id,
+      name:definition.name,
+      level:definition.level,
+      conceptKey:definition.key
+    },
+    targetHeight:definition.height
+  });
+  actor.root.position.set(position.x,position.y,position.z);
+  actor.root.rotation.y=yaw;
+  actor.root.traverse(object=>{
+    if(object.isMesh) {
+      object.castShadow=true;
+      object.receiveShadow=true;
+    }
+  });
+  gameCharacterConcepts.push(actor);
+  return actor;
+}
+function replaceGameCharacterVisual(parent,id,position,yaw=0) {
+  parent.children.forEach(child=>{child.visible=false;});
+  return addGameCharacterConcept(parent,id,position,yaw);
 }
 function addInt(mesh, id, label, grabbable) {
   mesh.userData.id = id; mesh.userData.label = label;
@@ -2035,6 +2083,36 @@ function createVaultObstacle(level,parent=worldGroup,variant=0) {
   vaultObstacles.push({level,x,z,halfX,halfZ,parent,challengeId});
 }
 function createEncounterThreat(level,parent=worldGroup,variant=0) {
+  const conceptId=level===1?"ridge-stalker"
+    :level===2?variant===1?"mourning-curator":"gallery-wraith"
+    :"manor-intruder";
+  if(window.ECHOESCharacterConceptActor) {
+    const position=level===1?{x:8,y:0,z:-1}
+      :level===2?variant===1?{x:-5.4,y:0,z:-6}:{x:0,y:0,z:-2}
+      :{x:0,y:0,z:-1};
+    const actor=addGameCharacterConcept(parent,conceptId,position);
+    const group=actor.root;
+    group.visible=false;
+    if(level===2&&variant===1) {
+      encounterState.nextThreat=group;
+      encounterState.nextThreatName="The Mourning Curator";
+      return;
+    }
+    encounterState={
+      level,threat:group,active:false,cleared:false,progress:0,distractedUntil:0,
+      frozenUntil:0,freezeEffect:null,failed:false,studyObstacleVaulted:false,
+      phase:0,nextThreat:null
+    };
+    encounterState.name={
+      1:"The Ridge Stalker",
+      2:"The Gallery Wraith",
+      3:"The Manor Intruder"
+    }[level];
+    if(level===2||level===3) encounterState.freezeEffect=createFreezeEffect(group);
+    const title=document.getElementById("encounterTitle");
+    if(title) title.textContent=encounterState.name.toUpperCase();
+    return;
+  }
   const group=new THREE.Group();
   const luminous=(color,emissive,opacity=1)=>new THREE.MeshStandardMaterial({
     color,emissive,emissiveIntensity:0.72,roughness:0.82,transparent:opacity<1,opacity,depthWrite:opacity>=1
@@ -2458,6 +2536,7 @@ function humanoid(x, y, z, bodyCol, label, id) {
   g.position.set(x, y, z);
   g.userData.id = id; g.userData.label = label;
   g.userData.phase = Math.random()*Math.PI*2;
+  if(id==="vale"||id==="anna") replaceGameCharacterVisual(g,id,{x:0,y:0,z:0});
   peopleMeshes.push(g);
   interactables.push(g); worldGroup.add(g);
   return g;
@@ -3015,6 +3094,7 @@ function buildLevel2() {
   const emblem = new THREE.Mesh(new THREE.TorusGeometry(0.2,0.035,8,20),goldMaterial);
   emblem.position.set(0,2.02,0.35); artifact.add(emblem);
   artifact.position.set(-7,0,-8);
+  replaceGameCharacterVisual(artifact,"artifact",{x:0,y:1.4,z:0});
   addInt(artifact,"artifact","Egyptian Artifact");
   artifact.userData.bob=2; artifact.userData.baseY=0;
   glassCabinet(-7,-8,2.5,4.05,2.2);
@@ -3071,6 +3151,7 @@ function buildLevel2() {
     new THREE.MeshStandardMaterial({color:0xd1ad68,metalness:0.76,roughness:0.3}));
   helmetCrest.position.set(7,3.25,-8.01); knight.add(helmetCrest);
   knight.userData.visorGlow = visorGlowMaterial;
+  replaceGameCharacterVisual(knight,"knight",{x:7,y:1.42,z:-8});
   addInt(knight,"knight","Medieval Knight");
   glassCabinet(7,-8,2.7,4.15,2.35);
 
@@ -3130,6 +3211,7 @@ function buildLevel2() {
   }
   dinosaur.add(cyl(0.075,0.11,1.25,0xb5a27e,-1.45,0.78,-11,10));
   dinosaur.add(cyl(0.075,0.11,1.3,0xb5a27e,0.75,0.75,-11,10));
+  replaceGameCharacterVisual(dinosaur,"dinosaur",{x:0.45,y:0,z:-11});
   addInt(dinosaur,"dinosaur","Dinosaur Skeleton");
   glassCabinet(0.45,-11,5.8,3.35,2.45);
 
@@ -3143,6 +3225,7 @@ function buildLevel2() {
   for (const [x,y,w,h] of [[11,4.3,2.85,0.1],[11,2.2,2.85,0.1],[9.62,3.25,0.1,2.2],[12.38,3.25,0.1,2.2]]) {
     painting.add(box(w,h,0.18,0x967443,x,y,-2.84));
   }
+  replaceGameCharacterVisual(painting,"museumPortrait",{x:11,y:2.2,z:-2.84});
   addInt(painting,"painting","Suspicious Painting");
 
   const door = new THREE.Group();
@@ -3324,6 +3407,7 @@ function buildLevel3() {
   portrait.add(new THREE.Mesh(new THREE.ConeGeometry(0.4,0.65,7),
     new THREE.MeshStandardMaterial({color:0x33262a,roughness:0.9})).translateX(-8.45).translateY(3.78).translateZ(-1.82));
   portrait.userData.id="galleryPortrait"; portrait.userData.label="Portrait above the staircase";
+  replaceGameCharacterVisual(portrait,"portrait",{x:-8.45,y:3.19,z:-1.85});
   roomHall.add(portrait); interactables.push(portrait);
   createWallSwitch(1.65,-1.86,"Grand Hall Light Switch",roomHall,0);
 
@@ -3586,7 +3670,8 @@ function checkHover(now=performance.now()) {
       hoverOutline=null;
     }
     if (!hoverOutline) {
-      hoverOutline=new THREE.BoxHelper(target,0xe4c98c);
+      const conceptRoot=target.children.find(child=>child.name.endsWith("-concept-root"));
+      hoverOutline=new THREE.BoxHelper(conceptRoot||target,0xe4c98c);
       hoverOutline.userData.target=target;
       hoverOutline.material.transparent=true;
       hoverOutline.material.opacity=0.82;
@@ -3730,6 +3815,7 @@ function animate() {
   if (!document.getElementById("game").classList.contains("active")) return;
   const dt = Math.min(clockSys.getDelta(), 0.05);
   const t = clockSys.elapsedTime;
+  gameCharacterConcepts.forEach(actor=>actor.update(dt));
   if(compassNeedle) compassNeedle.rotation.z=-player.yaw;
   if(phoneRig&&phoneRig.visible&&t-lastPhoneReadoutUpdate>0.15) {
     lastPhoneReadoutUpdate=t;
