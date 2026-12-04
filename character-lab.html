@@ -15,7 +15,12 @@
           <span class="brand-title">ECHOES<small>CHARACTER LAB</small></span>
         </a>
         <div class="header-center"><span class="live-dot"></span> CINEMATIC ASSET WORKBENCH <span class="header-divider">/</span> STANDALONE PREVIEW</div>
-        <a class="return-link" href="./"><span>↖</span> RETURN TO GAME</a>
+        <div class="header-actions">
+          <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="Turn sound on" title="Sound is off">
+            <span aria-hidden="true">♫</span> <span id="soundLabel">SOUND OFF</span>
+          </button>
+          <a class="return-link" href="./" aria-label="Return to the ECHOES game"><span>↖</span> RETURN TO GAME</a>
+        </div>
       </header>
 
       <main class="lab-main">
@@ -117,7 +122,7 @@
             <div class="scale-control">
               <div class="scale-title"><span class="section-code">05 / PREVIEW HEIGHT</span><span><b id="heightReadout">1.78</b> m</span></div>
               <input id="heightInput" type="range" min="0.5" max="4" step="0.01" value="1.78" aria-label="Normalized preview height in metres" disabled>
-              <div class="scale-hints"><span>0.5 M</span><span>MODEL SCALE IS A PREVIEW UNTIL CALIBRATED IN GAME</span><span>4 M</span></div>
+              <div class="scale-hints"><span>0.5 M</span><span>PREVIEW SCALE ONLY</span><span>4 M</span></div>
             </div>
             <div class="dossier-foot"><span>ECH / GLTF WORKBENCH</span><span>GAME SOURCE UNTOUCHED</span></div>
           </aside>

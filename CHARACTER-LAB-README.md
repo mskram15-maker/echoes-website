@@ -12,6 +12,7 @@ The Character Lab is a standalone character-preview page included alongside the 
 
 - Cast records grouped by game level.
 - A Three.js preview area with lighting, shadows, zoom, height adjustment, and atmospheric concept motion.
+- Optional, synthesized ambient audio and subtle interface sound effects. Use **SOUND ON/OFF** in the header to control them; audio is off until you enable it.
 - Support for previewing a local `.glb` model and its embedded animation clips.
 - A character registry at `public/assets/character-lab/characters.json`.
 

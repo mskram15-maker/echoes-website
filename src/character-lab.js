@@ -41,6 +41,8 @@ const ui = {
   heightReadout: document.querySelector("#heightReadout"),
   zoomTools: document.querySelector("#zoomTools"),
   stageCoordinates: document.querySelector("#stageCoordinates"),
+  soundToggle: document.querySelector("#soundToggle"),
+  soundLabel: document.querySelector("#soundLabel"),
 };
 
 const state = {
@@ -62,7 +64,113 @@ const state = {
   database: null,
   storageError: "",
   raf: 0,
+  soundEnabled: false,
 };
+
+const audio = {
+  context: null,
+  master: null,
+  ambienceGain: null,
+  oscillators: [],
+};
+
+function getAudioContext() {
+  if (audio.context) return audio.context;
+  if (!window.AudioContext) throw new Error("This browser does not support Web Audio.");
+  audio.context = new window.AudioContext();
+  audio.master = audio.context.createGain();
+  audio.master.gain.value = 0;
+  audio.master.connect(audio.context.destination);
+  return audio.context;
+}
+
+function startAmbientAudio() {
+  if (audio.oscillators.length) return;
+  const context = audio.context;
+  const bus = context.createGain();
+  bus.gain.setValueAtTime(0.2, context.currentTime);
+  bus.connect(audio.master);
+  audio.ambienceGain = bus;
+  [[55, "sine", 0.16], [82.41, "triangle", 0.07], [110, "sine", 0.035]].forEach(([frequency, type, volume]) => {
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+    gain.gain.value = volume;
+    oscillator.connect(gain);
+    gain.connect(bus);
+    oscillator.start();
+    audio.oscillators.push(oscillator);
+  });
+}
+
+function stopAmbientAudio() {
+  if (!audio.context) return;
+  const oscillators = audio.oscillators;
+  audio.oscillators = [];
+  if (audio.ambienceGain) {
+    audio.ambienceGain.gain.setTargetAtTime(0, audio.context.currentTime, 0.08);
+  }
+  const stopAt = audio.context.currentTime + 0.3;
+  oscillators.forEach((oscillator) => {
+    oscillator.onended = () => oscillator.disconnect();
+    oscillator.stop(stopAt);
+  });
+  audio.ambienceGain = null;
+}
+
+function playUiSound(kind = "tap") {
+  if (!state.soundEnabled || !audio.context) return;
+  const notes = {
+    select: [440, 587],
+    toggle: [392, 523],
+    zoom: [494],
+    attach: [523, 659],
+    tap: [440],
+  }[kind] || [440];
+  const now = audio.context.currentTime;
+  notes.forEach((frequency, index) => {
+    const startAt = now + index * 0.075;
+    const oscillator = audio.context.createOscillator();
+    const gain = audio.context.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(frequency, startAt);
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.exponentialRampToValueAtTime(0.045, startAt + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.16);
+    oscillator.connect(gain);
+    gain.connect(audio.master);
+    oscillator.onended = () => {
+      oscillator.disconnect();
+      gain.disconnect();
+    };
+    oscillator.start(startAt);
+    oscillator.stop(startAt + 0.17);
+  });
+}
+
+async function setSoundEnabled(enabled) {
+  if (enabled) {
+    const context = getAudioContext();
+    await context.resume();
+    state.soundEnabled = true;
+    startAmbientAudio();
+    audio.master.gain.cancelScheduledValues(context.currentTime);
+    audio.master.gain.setTargetAtTime(0.65, context.currentTime, 0.12);
+  } else {
+    state.soundEnabled = false;
+    if (audio.context) {
+      audio.master.gain.cancelScheduledValues(audio.context.currentTime);
+      audio.master.gain.setTargetAtTime(0, audio.context.currentTime, 0.08);
+      stopAmbientAudio();
+    }
+  }
+  ui.soundToggle.setAttribute("aria-pressed", String(state.soundEnabled));
+  ui.soundToggle.setAttribute("aria-label", state.soundEnabled ? "Turn sound off" : "Turn sound on");
+  ui.soundToggle.title = state.soundEnabled ? "Ambient sound and interface effects are on" : "Sound is off";
+  ui.soundLabel.textContent = state.soundEnabled ? "SOUND ON" : "SOUND OFF";
+  if (state.soundEnabled) playUiSound("toggle");
+}
 
 function assetUrl(path) {
   return `${BASE_URL}${path.replace(/^\/+/, "")}`;
@@ -527,6 +635,7 @@ function validateRegistry(characters) {
 }
 
 async function selectCharacter(record) {
+  playUiSound("select");
   state.selected = record;
   state.level = record.level;
   document.querySelectorAll(".level-tab").forEach((tab) => {
@@ -765,6 +874,18 @@ function switchLevel(level) {
 }
 
 function bindInterface() {
+  ui.soundToggle.addEventListener("click", async () => {
+    try {
+      await setSoundEnabled(!state.soundEnabled);
+    } catch (error) {
+      state.soundEnabled = false;
+      ui.soundToggle.setAttribute("aria-pressed", "false");
+      ui.soundToggle.setAttribute("aria-label", "Sound is unavailable");
+      ui.soundToggle.title = error instanceof Error ? error.message : "Audio could not be started.";
+      ui.soundLabel.textContent = "AUDIO UNAVAILABLE";
+      console.error("Could not start Character Lab audio.", error);
+    }
+  });
   document.querySelectorAll(".level-tab").forEach((tab) => {
     tab.addEventListener("click", () => switchLevel(tab.dataset.level));
   });
@@ -788,6 +909,7 @@ function bindInterface() {
     try {
       await loadModelSource(url, { ...state.selected, fileName: file.name });
       state.activeUrl = url;
+      playUiSound("attach");
       if (state.database) {
         try {
           await saveLocalModel({ characterId: state.selected.id, blob: file, fileName: file.name });
@@ -807,12 +929,14 @@ function bindInterface() {
   });
   ui.animationSelect.addEventListener("change", () => {
     if (state.actor) state.actor.animation.transition(ui.animationSelect.value);
+    playUiSound("toggle");
   });
   ui.conceptMotionToggle.addEventListener("click", () => {
     if (!state.actor?.isConcept) return;
     state.actor.setMotionEnabled(!state.actor.motionEnabled);
     ui.conceptMotionToggle.classList.toggle("active", state.actor.motionEnabled);
     ui.conceptMotionToggle.innerHTML = `<span>◇</span> CONCEPT MOTION ${state.actor.motionEnabled ? "ON" : "OFF"}`;
+    playUiSound("toggle");
   });
   ui.heightInput.addEventListener("input", () => {
     if (!state.actor) return;
@@ -825,19 +949,26 @@ function bindInterface() {
   });
   document.querySelector("#zoomIn").addEventListener("click", () => {
     state.camera.position.sub(state.controls.target).multiplyScalar(0.88).add(state.controls.target);
+    playUiSound("zoom");
   });
   document.querySelector("#zoomOut").addEventListener("click", () => {
     state.camera.position.sub(state.controls.target).multiplyScalar(1.14).add(state.controls.target);
+    playUiSound("zoom");
   });
-  document.querySelector("#resetCamera").addEventListener("click", setCameraToActor);
+  document.querySelector("#resetCamera").addEventListener("click", () => {
+    setCameraToActor();
+    playUiSound("toggle");
+  });
   document.querySelector("#flashlightToggle").addEventListener("click", (event) => {
     state.flashlight.visible = !state.flashlight.visible;
     event.currentTarget.classList.toggle("active", state.flashlight.visible);
+    playUiSound("toggle");
   });
   document.querySelector("#shadowToggle").addEventListener("click", (event) => {
     state.shadows = !state.shadows;
     state.renderer.shadowMap.enabled = state.shadows;
     event.currentTarget.classList.toggle("active", state.shadows);
+    playUiSound("toggle");
   });
 }
 
@@ -878,6 +1009,8 @@ async function initialise() {
     window.addEventListener("beforeunload", () => {
       cancelAnimationFrame(state.raf);
       resizeObserver?.disconnect();
+      stopAmbientAudio();
+      audio.context?.close();
       clearCurrentActor();
       state.controls?.dispose();
       state.renderer?.dispose();
