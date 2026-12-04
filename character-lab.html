@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#09090b">
+    <meta name="description" content="A standalone GLB character workbench for ECHOES.">
+    <title>ECHOES — Character Lab</title>
+  </head>
+  <body>
+    <div class="lab-shell">
+      <header class="lab-header">
+        <a class="brand" href="./" aria-label="Return to the ECHOES game">
+          <span class="brand-mark">E<span>/</span></span>
+          <span class="brand-title">ECHOES<small>CHARACTER LAB</small></span>
+        </a>
+        <div class="header-center"><span class="live-dot"></span> CINEMATIC ASSET WORKBENCH <span class="header-divider">/</span> STANDALONE PREVIEW</div>
+        <a class="return-link" href="./"><span>↖</span> RETURN TO GAME</a>
+      </header>
+
+      <main class="lab-main">
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow"><span></span> ECHOES / CHARACTER DEVELOPMENT</div>
+            <h1>THE <em>UNSEEN</em> ARCHIVE</h1>
+            <p class="page-subtitle">Original, non-canonical concept sculpts for the people—and presences—inside ECHOES.</p>
+          </div>
+          <div class="asset-count"><span id="assetCount">00</span><small>VISUALS<br>INDEXED</small></div>
+        </section>
+
+        <section class="lab-layout" aria-label="Character model workbench">
+          <aside class="catalog panel">
+            <div class="panel-top">
+              <span class="section-code">01 / CAST INDEX</span>
+              <span class="record-count" id="recordCount">00 RECORDS</span>
+            </div>
+            <div class="level-tabs" role="tablist" aria-label="Game level">
+              <button type="button" class="level-tab active" data-level="1" role="tab" aria-selected="true">01 <small>FOREST</small></button>
+              <button type="button" class="level-tab" data-level="2" role="tab" aria-selected="false">02 <small>MUSEUM</small></button>
+              <button type="button" class="level-tab" data-level="3" role="tab" aria-selected="false">03 <small>MANOR</small></button>
+            </div>
+            <div class="character-list" id="characterList" aria-live="polite"></div>
+            <div class="catalog-foot"><span class="foot-indicator"></span> SOURCE: EXISTING GAME CAST <span>NO RECASTS</span></div>
+          </aside>
+
+          <section class="stage-column">
+            <div class="stage panel" id="stage">
+              <canvas id="sceneCanvas" aria-label="3D model preview"></canvas>
+              <div class="stage-grain" aria-hidden="true"></div>
+              <div class="stage-grid" aria-hidden="true"></div>
+              <div class="stage-vignette" aria-hidden="true"></div>
+              <div class="stage-head">
+                <div><span class="section-code">02 / SPECIMEN CHAMBER</span><span class="stage-subtitle" id="stageSubject">SELECT A CAST RECORD</span></div>
+                <span class="stage-live"><i></i><span id="rendererStatus">INITIALISING</span></span>
+              </div>
+              <div class="stage-status" id="stageStatus" role="status">
+                <div class="scan-mark"><span></span><i></i></div>
+                <span class="status-kicker" id="statusKicker">NO CHARACTER MODEL ATTACHED</span>
+                <h2 id="statusTitle">THE CHAMBER<br>IS WAITING.</h2>
+                <p id="statusCopy">This archive contains no replacement characters.<br>Attach an original, rigged GLB to inspect it here.</p>
+                <button class="attach-button" type="button" id="stageAttachButton">＋ &nbsp; ATTACH ORIGINAL GLB</button>
+                <span class="status-foot" id="statusFoot">NO MODEL FILES WERE FOUND IN THE PROJECT</span>
+              </div>
+              <div class="stage-model-meta" id="modelMeta" hidden>
+                <span id="modelDimensions"></span>                <span id="groundStatus"><i></i> GROUND CONTACT</span>
+              </div>
+              <div class="stage-bottom">
+                <span>FIG. <b id="figureNumber">—</b></span>
+                <span class="bottom-center"><i></i> CONCEPT / GLTF VIEWPORT</span>
+                <span id="stageCoordinates">—</span>
+              </div>
+              <div class="zoom-tools" id="zoomTools" hidden>
+                <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+                <span>ZOOM</span>
+                <button type="button" id="zoomIn" aria-label="Zoom in">＋</button>
+                <button type="button" id="resetCamera" aria-label="Reset camera">↺</button>
+              </div>
+            </div>
+            <div class="stage-toolbar panel">
+              <div class="toolbar-group">
+                <span class="toolbar-label">LIGHT RIG</span>
+                <button class="tool-button active" id="flashlightToggle" type="button"><span>◉</span> FLASHLIGHT</button>
+                <button class="tool-button active" id="shadowToggle" type="button"><span>◒</span> SHADOWS</button>
+              </div>
+              <div class="toolbar-divider"></div>
+              <button class="tool-button concept-motion active" id="conceptMotionToggle" type="button" disabled><span>◇</span> CONCEPT MOTION</button>
+              <div class="toolbar-divider"></div>
+              <label class="animation-picker"><span class="toolbar-label">SKELETAL CLIP</span>
+                <select id="animationSelect" aria-label="Skeletal animation">
+                  <option value="idle">IDLE</option>
+                  <option value="walk">WALK</option>
+                  <option value="run">RUN</option>
+                  <option value="turn">TURN</option>
+                  <option value="look">LOOK AROUND</option>
+                  <option value="interact">INTERACT</option>
+                  <option value="react">REACTION</option>
+                </select>
+              </label>
+              <span class="clip-status" id="clipStatus">NO RIGGED MODEL</span>
+            </div>
+          </section>
+
+          <aside class="dossier panel">
+            <div class="panel-top">
+              <span class="section-code">03 / SUBJECT FILE</span>
+              <span class="file-symbol">✳</span>
+            </div>
+            <div class="dossier-content" id="dossierContent">
+              <div class="dossier-empty"><span>— — —</span><p>Select a cast entry<br>to inspect its record.</p></div>
+            </div>
+            <div class="model-attachment">
+              <div class="attachment-heading"><span class="section-code">04 / ASSET STATUS</span><span id="assetState" class="asset-state">MISSING</span></div>
+              <p id="assetMessage">No character model is supplied for this record.</p>
+              <button type="button" class="attach-button compact" id="browseButton">ATTACH LOCAL .GLB <span>↗</span></button>
+              <input id="modelInput" type="file" accept=".glb,model/gltf-binary" hidden>
+            </div>
+            <div class="scale-control">
+              <div class="scale-title"><span class="section-code">05 / PREVIEW HEIGHT</span><span><b id="heightReadout">1.78</b> m</span></div>
+              <input id="heightInput" type="range" min="0.5" max="4" step="0.01" value="1.78" aria-label="Normalized preview height in metres" disabled>
+              <div class="scale-hints"><span>0.5 M</span><span>MODEL SCALE IS A PREVIEW UNTIL CALIBRATED IN GAME</span><span>4 M</span></div>
+            </div>
+            <div class="dossier-foot"><span>ECH / GLTF WORKBENCH</span><span>GAME SOURCE UNTOUCHED</span></div>
+          </aside>
+        </section>
+
+        <footer class="lab-footer">
+          <span>CONCEPT SCULPTS · NON-CANONICAL</span>
+          <span>GLB · PBR MATERIALS · RIGGED CLIPS WHEN SUPPLIED</span>
+          <span>GAMEPLAY <b>UNCHANGED</b></span>
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="./src/character-lab.js"></script>
+  </body>
+</html>

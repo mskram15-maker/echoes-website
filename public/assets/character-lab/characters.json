@@ -1,0 +1,160 @@
+{
+  "characters": [
+    {
+      "id": "ridge-stalker",
+      "name": "The Ridge Stalker",
+      "level": 1,
+      "classification": "Forest encounter",
+      "description": "The Level 1 threat. Existing game code calls it a forest creature; it is not identified there as a ghost.",
+      "attributes": ["Encounter threat", "Flashlight response"],
+      "targetHeight": 2.1,
+      "modelUrl": null,
+      "conceptKey": "ridge-stalker",
+      "sourceId": null
+    },
+    {
+      "id": "requested-ghost-level-1",
+      "name": "Level 1 Ghost — requested",
+      "level": 1,
+      "classification": "New asset request · not in current cast",
+      "description": "Requested as a ghost for Level 1. The current game source has no separate Level 1 ghost character to replace.",
+      "attributes": ["Asset not supplied", "Not connected to gameplay"],
+      "targetHeight": 2.1,
+      "modelUrl": null,
+      "conceptKey": "requested-ghost-level-1",
+      "sourceId": null
+    },
+    {
+      "id": "artifact",
+      "name": "The Egyptian Artifact",
+      "level": 2,
+      "classification": "Museum witness channel",
+      "description": "A museum artifact that speaks through the local witness system and recounts the pulse beneath the gallery.",
+      "attributes": ["Conversational witness", "Museum exhibit"],
+      "targetHeight": 1.25,
+      "modelUrl": null,
+      "conceptKey": "artifact",
+      "sourceId": "artifact"
+    },
+    {
+      "id": "knight",
+      "name": "The Knight",
+      "level": 2,
+      "classification": "Gallery witness channel",
+      "description": "The knight reports seeing a long-coated stranger cross the gallery after closing.",
+      "attributes": ["Conversational witness", "Museum exhibit"],
+      "targetHeight": 1.82,
+      "modelUrl": null,
+      "conceptKey": "knight",
+      "sourceId": "knight"
+    },
+    {
+      "id": "dinosaur",
+      "name": "Dinosaur Skeleton",
+      "level": 2,
+      "classification": "Sensor echo channel",
+      "description": "A museum dinosaur skeleton that describes itself in-game as a sensor echo, not a living dinosaur.",
+      "attributes": ["Conversational witness", "Sensor echo"],
+      "targetHeight": 2.5,
+      "modelUrl": null,
+      "conceptKey": "dinosaur",
+      "sourceId": "dinosaur"
+    },
+    {
+      "id": "museumPortrait",
+      "name": "Museum Portrait",
+      "level": 2,
+      "classification": "Canvas witness channel",
+      "description": "The painted witness remembers a long coat, a hard case, and the key symbol revealed by the gallery pulse.",
+      "attributes": ["Conversational witness", "Museum exhibit"],
+      "targetHeight": 1.72,
+      "modelUrl": null,
+      "conceptKey": "museum-portrait",
+      "sourceId": "museumPortrait"
+    },
+    {
+      "id": "gallery-wraith",
+      "name": "The Gallery Wraith",
+      "level": 2,
+      "classification": "Level 2 encounter · first presence",
+      "description": "The first spectral encounter in the museum gallery.",
+      "attributes": ["Encounter threat", "Flashlight response", "Salt-mist interaction"],
+      "targetHeight": 2.15,
+      "modelUrl": null,
+      "conceptKey": "gallery-wraith",
+      "sourceId": null
+    },
+    {
+      "id": "mourning-curator",
+      "name": "The Mourning Curator",
+      "level": 2,
+      "classification": "Level 2 encounter · second presence",
+      "description": "The faster second ghost that emerges after the first museum presence is repelled.",
+      "attributes": ["Encounter threat", "Second phase", "Flashlight response"],
+      "targetHeight": 2.3,
+      "modelUrl": null,
+      "conceptKey": "mourning-curator",
+      "sourceId": null
+    },
+    {
+      "id": "vale",
+      "name": "Dr. Adrian Vale",
+      "level": 3,
+      "classification": "Primary interview channel",
+      "description": "The manor's doctor gives an alibi for the laboratory and becomes part of the final investigation.",
+      "attributes": ["Conversational character", "Manor resident"],
+      "targetHeight": 1.8,
+      "modelUrl": null,
+      "conceptKey": "vale",
+      "sourceId": "vale"
+    },
+    {
+      "id": "anna",
+      "name": "Anna — Housekeeper",
+      "level": 3,
+      "classification": "Witness interview channel",
+      "description": "The game source names this witness Anna. She reports seeing a tall figure in a long coat near the study.",
+      "attributes": ["Conversational character", "Manor witness"],
+      "targetHeight": 1.66,
+      "modelUrl": null,
+      "conceptKey": "anna",
+      "sourceId": "anna"
+    },
+    {
+      "id": "portrait",
+      "name": "Manor Portrait",
+      "level": 3,
+      "classification": "Portrait witness channel",
+      "description": "The portrait above the manor stairs remembers a long-coated figure heading toward the study.",
+      "attributes": ["Conversational witness", "Manor exhibit"],
+      "targetHeight": 1.72,
+      "modelUrl": null,
+      "conceptKey": "manor-portrait",
+      "sourceId": "portrait"
+    },
+    {
+      "id": "manor-intruder",
+      "name": "The Manor Intruder",
+      "level": 3,
+      "classification": "Level 3 encounter",
+      "description": "The existing Level 3 encounter is described as someone blocking the study exit; its source name is Manor Intruder.",
+      "attributes": ["Encounter threat", "Signal-flare response"],
+      "targetHeight": 1.9,
+      "modelUrl": null,
+      "conceptKey": "manor-intruder",
+      "sourceId": null
+    },
+    {
+      "id": "requested-ghost-level-3",
+      "name": "Level 3 Ghost — requested",
+      "level": 3,
+      "classification": "New asset request · not in current cast",
+      "description": "Requested as a ghost for Level 3. The current game source does not define a separate Level 3 ghost character.",
+      "attributes": ["Asset not supplied", "Not connected to gameplay"],
+      "targetHeight": 2.2,
+      "modelUrl": null,
+      "conceptKey": "requested-ghost-level-3",
+      "sourceId": null
+    }
+  ]
+}
